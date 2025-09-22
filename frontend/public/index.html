@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Fabrika Yönetim Sistemi"
+    />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <title>Medoffice Üretim Yönetim Sistemi</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+
+<script>
+  const ws = new WebSocket("ws://192.168.10.4:4001");
+
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === "new_job") {
+      // DOM’a yeni iş emrini ekle
+      const list = document.getElementById("job-list");
+      const li = document.createElement("li");
+      li.textContent = data.job.name;
+      list.appendChild(li);
+    }
+  };
+</script>
+
+<ul id="job-list"></ul>
+
+</html>
