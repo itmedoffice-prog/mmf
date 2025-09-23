@@ -268,7 +268,7 @@ export function MachineReport() {
   const reportRef = useRef(null);
 
   useEffect(() => {
-    axios.get("http://localhost:5000/machines/list")
+    axios.get("/machines/list")
       .then(res => setMachines(res.data))
       .catch(err => console.error(err));
   }, []);
