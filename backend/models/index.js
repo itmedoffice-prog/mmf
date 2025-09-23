@@ -112,7 +112,39 @@ const Machine = sequelize.define('Machine', {
     tableName: 'machines',
   });
   
+  const MaintenanceImage = sequelize.define('MaintenanceImage', {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+      allowNull: false
+    },
+    request_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'maintenance_requests', // veya MaintenanceRequest modeli
+        key: 'id'
+      },
+      onDelete: 'CASCADE'
+    },
+    image_path: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    image_data: {
+      type: DataTypes.BLOB('long'), // bytea karşılığı
+      allowNull: true
+    },
+    uploaded_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    }
+  }, {
+    tableName: 'maintenance_request_images',
   
+  });
     
   
   const MaintenanceRequest = sequelize.define('MaintenanceRequest', {
@@ -148,6 +180,18 @@ const Machine = sequelize.define('Machine', {
     completed_date: {
       type: DataTypes.DATE,
       allowNull: true
+    }, 
+    feedback: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    severity: {
+      type: DataTypes.STRING(20),
+      allowNull: true
+    },
+    completion_checked: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true
     }
   }, {
     tableName: 'maintenance_requests',
@@ -157,7 +201,7 @@ const Machine = sequelize.define('Machine', {
   // İlişkilendirmeler
   Machine.hasMany(MaintenanceRequest, { foreignKey: 'machine_id' });
   MaintenanceRequest.belongsTo(Machine, { foreignKey: 'machine_id' });
-  
+ 
 
     
 // ProductionLog modeli
@@ -210,9 +254,6 @@ ProductionLine.belongsToMany(Employee, {
     timestamps: false,
   });
 
-//ProductionLine.belongsTo(Image, { foreignKey: 'imageId' }); // bir üretim hattının bir resmi olabilir
-//Image.hasMany(ProductionLine, { foreignKey: 'imageId' });   // bir resim birden fazla hatta bağlanabilir (gerekirse)
-
 ProductionLine.belongsTo(Image, { foreignKey: 'image_id' });
 Image.hasMany(ProductionLine, { foreignKey: 'image_id' });
 
@@ -248,5 +289,6 @@ module.exports = {
     ProductionLog,
     Image,
     Machine,
-    MaintenanceRequest
+    MaintenanceRequest,
+    MaintenanceImage
 };

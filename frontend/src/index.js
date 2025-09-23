@@ -5,15 +5,19 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { theme } from './theme';
 import { BrowserRouter } from 'react-router-dom';
+import { AlertProvider } from './context/AlertContext';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+        {/* Context burada sarmalanıyor */}
+        <BrowserRouter>
+    
+          <App />
+         
+        </BrowserRouter>
     </ThemeProvider>
   </React.StrictMode>
 );

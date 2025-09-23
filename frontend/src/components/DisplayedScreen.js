@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { format } from 'date-fns';
+import { AlertContext } from '../context/AlertContext'; 
 
 function DisplayedScreen() {
+  const { activeAlert } = useContext(AlertContext);
   const [productions, setProductions] = useState([]);
   const [error, setError] = useState('');
   const [scrollIndex, setScrollIndex] = useState(0);
+ 
 
    useEffect(() => {
   fetchProductions(); // ilk yükleme
@@ -62,6 +65,7 @@ function DisplayedScreen() {
         background: '#f5f5f5',
       }}
     >
+   
       <h1
         style={{
           fontSize: '3.9vw',
@@ -125,6 +129,7 @@ function DisplayedScreen() {
                     gap: 40,
                   }}
                 >
+                
                   {/* Sol taraf: Başlık + Resim */}
                   <div
                     style={{
@@ -196,9 +201,7 @@ function DisplayedScreen() {
                       <p style={infoStyle}>
                         Başlangıç: <strong>{format(new Date(prod.start_time), 'HH:mm')}</strong>
                       </p>
-                      <p style={infoStyle}>
-                        Bitiş: <strong> - </strong>
-                      </p>
+                  
                       <div>
                         <p style={{ fontSize: '1.8vw' }}>Personeller:</p>
                         {prod.employees?.length > 0 ? (

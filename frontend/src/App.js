@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Box, AppBar, Toolbar, Typography, Button } from '@mui/material';
 import ProductionPanel from './components/ProductionPanel';
@@ -11,27 +11,26 @@ import DisplayedScreen from './components/DisplayedScreen';
 import MachineMaintenance from './components/MachineMaintenance';
 import ManufactureAnalysis from './components/ManufactureAnalysis';
 import ProductManagement from './components/ProductManagement';
+import AddAlertPanel from './components/AddAlertPanel';
+import  AlertProvider  from './context/AlertContext'; // context import
 
 function shouldHideNavbar(pathname) {
-  const cleanPath = pathname.replace(/\/+$/, ""); // sonda kaç tane / varsa sil
-
-  if (cleanPath === "") return true; // ana sayfa
+  const cleanPath = pathname.replace(/\/+$/, "");
+  if (cleanPath === "") return true;
   if (cleanPath.startsWith("/machines")) return true;
-
   return false;
 }
 
 function App() {
   const location = useLocation();
-
-  // Eğer URL "/machines/" ile başlıyorsa AppBar gösterme
-  //const hideNavbar = location.pathname.startsWith("/machines/");
-
   
-    const hideNavbar = shouldHideNavbar(location.pathname);
-  
+  const hideNavbar = shouldHideNavbar(location.pathname);
+
   return (
     <Box sx={{ flexGrow: 1 }}>
+     
+
+      {/* Navbar */}
       {!hideNavbar && (
         <AppBar position="static">
           <Toolbar>
@@ -46,20 +45,23 @@ function App() {
       )}
 
       <Box>
+      <AlertProvider>
         <Routes>
           <Route path="/" element={<ProductionPanel />} />
-          <Route path="/admin/*" element={<AdminPanel />} />
+          <Route path="/admin" element={<AdminPanel />} />
           <Route path="/admin/production" element={<DailyProductionForm />} />
           <Route path="/admin/production-table" element={<DailyProductionTable />} />
           <Route path="/admin/employees" element={<EmployeeManagement />} />
           <Route path="/admin/screen" element={<DisplayedScreen />} />
           <Route path="/admin/machines" element={<MachineMaintenance />} />
           <Route path="/admin/analysis" element={<ManufactureAnalysis />} />
-          <Route path="/admin/lines" element={<ProductionPanel />} />
+          <Route path="/admin/lines" element={<AlertProvider><ProductionPanel /></AlertProvider>} />
           <Route path="/admin/mes" element={<Typography variant="h4">Mes Üretimi Yönetimi</Typography>} />
           <Route path="/admin/product" element={<ProductManagement />} />
           <Route path="/machines/:id" element={<MachineMaintenanceForm />} />
+          <Route path="/admin/announce" element={<AddAlertPanel />} />
         </Routes>
+      </AlertProvider>
       </Box>
     </Box>
   );

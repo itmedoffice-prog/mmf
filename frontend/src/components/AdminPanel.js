@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Button, Grid } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { ProductionQuantityLimits, Timeline, People, Settings, BarChart } from '@mui/icons-material';
+import { ProductionQuantityLimits, Timeline, People, Settings, BarChart,AddAlert  } from '@mui/icons-material';
 
 function AdminPanel() {
   const menuItems = [
@@ -13,7 +13,8 @@ function AdminPanel() {
     { text: 'Genel Üretim Analizi', path: 'analysis', icon: <BarChart /> },
     { text: 'Üretim Hatları Yönetimi', path: 'lines', icon: <Timeline /> },
     { text: 'Mes Üretimi Yönetimi', path: 'mes', icon: <Timeline /> },
-    { text: 'Ürün Yönetimi', path: 'product', icon: <Timeline /> }
+    { text: 'Ürün Yönetimi', path: 'product', icon: <Timeline /> },
+    { text: 'Duyuru', path: 'announce', icon:  <AddAlert  /> }
   ];
 
   return (

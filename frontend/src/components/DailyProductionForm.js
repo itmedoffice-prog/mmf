@@ -25,7 +25,17 @@ function DailyProductionForm() {
     { id: '13', name: 'Hipokloroz Hattı' },
     { id: '14', name: 'Etiketleme Hattı-1' },
     { id: '15', name: 'Etiketleme Hattı-2' },
-    { id: '16', name: 'Kuru Bone Hattı' },
+    { id: '16', name: 'Kuru Bone Hattı' }, 
+    { id: '17', name: 'Bone Dikim-1' },
+    { id: '18', name: 'Bone Dikim-2' },
+    { id: '19', name: 'Bone Dikim-3' },
+    { id: '20', name: 'Bone Dikim-4' },
+    { id: '21', name: 'Bone Dikim-5' },
+    { id: '22', name: 'Kat Atma-1' },
+    { id: '23', name: 'Kat Atma-2' },
+    { id: '24', name: 'Kat Atma-3' },
+    { id: '25', name: 'Bariyer Spray Hattı-1' },
+    { id: '26', name: 'Köpük Dolum Hattı-1' },
   ]);
 
   const [productType]= useState([
@@ -35,6 +45,9 @@ function DailyProductionForm() {
     {id:'4', name:'Krem'},
     {id:'5', name:'Hipokloroz'},
     {id:'6', name:'Etiketleme'},
+    {id:'7', name:'Köpük'},
+    {id:'8', name:'Bariyer Spray'},
+    {id:'9', name:'Kuru Bone'},
   ])
 
   const [employees, setEmployees] = useState([]);

@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { format } from 'date-fns';
+import { MachineState, MachineAnalyz, MachineReport } from './MachinesComponents';
 
 
 function MachineMaintenance() {
@@ -228,19 +229,19 @@ useEffect(() => {
 
           {activeTab === "durum" && (
             <Typography>
-              Burada her makinenin güncel durumu gösterilecek. Örn: aktif, bakımda, arızalı vb.
+             <MachineState />
             </Typography>
           )}
 
           {activeTab === "verim" && (
             <Typography>
-              Burada makine verim analizleri olacak. Örn: çalışma süresi, performans yüzdesi vb.
+             <MachineAnalyz />
             </Typography>
           )}
 
           {activeTab === "rapor" && (
             <Typography>
-              Burada rapor alma işlemleri yapılabilir. Örn: PDF veya Excel formatında çıktı alma.
+             <MachineReport />
             </Typography>
           )}
         </CardContent>
