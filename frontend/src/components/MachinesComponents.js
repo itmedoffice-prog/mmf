@@ -1,14 +1,16 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Box, List, ListItem, ListItemText, Typography, Button } from '@mui/material';
+import { 
+  Box, List, ListItem, ListItemText, Typography, Button, Card, CardContent, LinearProgress 
+} from '@mui/material';
 import { Chart, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { Card, CardContent, LinearProgress } from '@mui/material';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import axios from 'axios';
 
 Chart.register(ArcElement, Tooltip, Legend);
 
+// ---------------- MachineState ----------------
 export function MachineState() {
   const [machines, setMachines] = useState([]);
   const [selectedMachine, setSelectedMachine] = useState(null);
@@ -34,82 +36,76 @@ export function MachineState() {
   if (error) return <p>{error}</p>;
 
   return (
-    <div style={{ display: 'flex', gap: '20px' }}>
+    <Box display="flex" gap={3}>
       {/* Sol panel */}
-      <div style={{ width: '200px', borderRight: '1px solid #ccc' }}>
-        <h3>Makineler</h3>
-        <ul style={{ listStyle: 'none', padding: 0 }}>
+      <Box width="220px" borderRight="1px solid #ccc" sx={{ maxHeight: '80vh', overflowY: 'auto', p: 1 }}>
+        <Typography variant="h6">Makineler</Typography>
+        <List>
           {machines.map(machine => (
-            <li
+            <ListItem
               key={machine.id}
-              style={{
-                padding: '8px',
-                cursor: 'pointer',
-                backgroundColor: selectedMachine?.id === machine.id ? '#e0e0e0' : 'transparent'
-              }}
+              button
+              selected={selectedMachine?.id === machine.id}
               onClick={() => setSelectedMachine(machine)}
             >
-              {machine.name}
-            </li>
+              <ListItemText primary={machine.name} />
+            </ListItem>
           ))}
-        </ul>
-      </div>
+        </List>
+      </Box>
 
       {/* Sağ panel */}
-      <div style={{ flex: 1 }}>
+      <Box flex={1}>
         {selectedMachine ? (
-          <div>
-            <h3>Makine Detayları: {selectedMachine.name}</h3>
-            {selectedMachine.image && (
-              <img
-                src={selectedMachine.image}
-                alt={selectedMachine.name}
-                style={{ maxWidth: '200px', marginBottom: '10px' }}
-              />
-            )}
-            {selectedMachine.maintenanceRequests.length > 0 ? (
-              <table border="1" cellPadding="8" style={{ borderCollapse: 'collapse', width: '100%' }}>
-                <thead>
-                  <tr>
-                    <th>Bakım ID</th>
-                    <th>Durum</th>
-                    <th>Şiddet</th>
-                    <th>Raporlayan</th>
-                    <th>Talep Tarihi</th>
-                    <th>Tamamlanma Tarihi</th>
-                    <th>Not</th>
-                    <th>Resim</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedMachine.maintenanceRequests.map(req => (
-                    <tr key={req.id}>
-                      <td>{req.id}</td>
-                      <td>{req.status}</td>
-                      <td>{req.severity}</td>
-                      <td>{req.reported_by}</td>
-                      <td>{new Date(req.request_date).toLocaleString()}</td>
-                      <td>{req.completed_date ? new Date(req.completed_date).toLocaleString() : '-'}</td>
-                      <td>{req.feedback}</td>
-                      <td>{req.image ? <img src={req.image} alt="Bakım Resmi" style={{ maxWidth: '50px' }} /> : '-'}</td>
+          <Card>
+            <CardContent>
+              <Typography variant="h5">{selectedMachine.name}</Typography>
+              {selectedMachine.image && (
+                <img src={selectedMachine.image} alt={selectedMachine.name} style={{ maxWidth: 200, margin: '10px 0' }} />
+              )}
+
+              <Typography variant="subtitle1" mt={2}>Bakım Talepleri</Typography>
+              {selectedMachine.maintenanceRequests.length > 0 ? (
+                <table border="1" cellPadding="8" style={{ borderCollapse: 'collapse', width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Durum</th>
+                      <th>Şiddet</th>
+                      <th>Raporlayan</th>
+                      <th>Talep Tarihi</th>
+                      <th>Tamamlanma Tarihi</th>
+                      <th>Not</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p>Bu makineye ait bakım talebi yok.</p>
-            )}
-          </div>
+                  </thead>
+                  <tbody>
+                    {selectedMachine.maintenanceRequests.map(req => (
+                      <tr key={req.id}>
+                        <td>{req.id}</td>
+                        <td>{req.status}</td>
+                        <td>{req.severity || '-'}</td>
+                        <td>{req.reported_by}</td>
+                        <td>{new Date(req.request_date).toLocaleString()}</td>
+                        <td>{req.completed_date ? new Date(req.completed_date).toLocaleString() : '-'}</td>
+                        <td>{req.feedback || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <Typography>Bu makineye ait bakım talebi yok.</Typography>
+              )}
+            </CardContent>
+          </Card>
         ) : (
-          <p>Soldaki makinelerden birini seçin.</p>
+          <Typography>Soldaki makinelerden birini seçin.</Typography>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
-
-
+// ---------------- MachineAnalyz ----------------
 export function MachineAnalyz() {
   const [machines, setMachines] = useState([]);
   const [selectedMachine, setSelectedMachine] = useState(null);
@@ -117,26 +113,20 @@ export function MachineAnalyz() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const fetchMachines = async () => {
-      try {
-        const res = await axios.get('/machines/list');
-        setMachines(res.data);
-      } catch (err) {
+    axios.get('/machines/list')
+      .then(res => setMachines(res.data))
+      .catch(err => {
         console.error(err);
         setError('Makine listesi alınamadı.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchMachines();
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   if (loading) return <p>Yükleniyor...</p>;
   if (error) return <p>{error}</p>;
 
-  // OEE Hesaplama Fonksiyonu
   const calculateOEE = (machine) => {
-    const planlananSure = 480; // 8 saat plan
+    const planlananSure = 480; // 8 saat
     const durusSure = machine.maintenanceRequests.reduce((sum, req) => {
       if (req.completed_date) {
         const start = new Date(req.request_date);
@@ -145,13 +135,14 @@ export function MachineAnalyz() {
       }
       return sum;
     }, 0);
+
     const availability = Math.max(0, (planlananSure - durusSure) / planlananSure);
 
-    const idealUretim = 400; // örnek plan
-    const gercekUretim = machine.maintenanceRequests.reduce((sum) => sum + 1, 0); // örnek: her talep 1 ürün
+    const idealUretim = 400; // örnek
+    const gercekUretim = machine.maintenanceRequests.length; // örnek: her talep 1 ürün
     const performance = idealUretim ? gercekUretim / idealUretim : 0;
 
-    const hataliUrun = 0; // örnek: elimizde hatalı ürün yok
+    const hataliUrun = 0; // örnek
     const quality = gercekUretim ? (gercekUretim - hataliUrun) / gercekUretim : 0;
 
     const oee = availability * performance * quality;
@@ -169,13 +160,13 @@ export function MachineAnalyz() {
   return (
     <Box display="flex" gap={3}>
       {/* Sol Panel */}
-      <Box width="200px" borderRight="1px solid #ccc">
+      <Box width="220px" borderRight="1px solid #ccc" sx={{ maxHeight: '80vh', overflowY: 'auto', p: 1 }}>
         <Typography variant="h6">Makineler</Typography>
         <List>
           {machines.map(machine => (
             <ListItem
-              button
               key={machine.id}
+              button
               selected={selectedMachine?.id === machine.id}
               onClick={() => setSelectedMachine(machine)}
             >
@@ -195,7 +186,6 @@ export function MachineAnalyz() {
                 <img src={selectedMachine.image} alt={selectedMachine.name} style={{ maxWidth: 200, margin: '10px 0' }} />
               )}
 
-              <Typography variant="subtitle1">OEE Analizi</Typography>
               {oee && (
                 <Box>
                   <Typography>Availability: {oee.availability}%</Typography>
@@ -211,46 +201,11 @@ export function MachineAnalyz() {
                   <Doughnut
                     data={{
                       labels: ['OEE', 'Kayıp'],
-                      datasets: [
-                        {
-                          data: [oee.oee, 100 - oee.oee],
-                          backgroundColor: ['#4caf50', '#e0e0e0']
-                        }
-                      ]
+                      datasets: [{ data: [oee.oee, 100 - oee.oee], backgroundColor: ['#4caf50', '#e0e0e0'] }]
                     }}
                     options={{ plugins: { legend: { position: 'bottom' } } }}
                   />
                 </Box>
-              )}
-
-              <Typography variant="subtitle1" mt={2}>Bakım Talepleri</Typography>
-              {selectedMachine.maintenanceRequests.length > 0 ? (
-                <table border="1" cellPadding="8" style={{ borderCollapse: 'collapse', width: '100%' }}>
-                  <thead>
-                    <tr>
-                      <th>Bakım ID</th>
-                      <th>Durum</th>
-                      <th>Şiddet</th>
-                      <th>Raporlayan</th>
-                      <th>Talep Tarihi</th>
-                      <th>Tamamlanma Tarihi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedMachine.maintenanceRequests.map(req => (
-                      <tr key={req.id}>
-                        <td>{req.id}</td>
-                        <td>{req.status}</td>
-                        <td>{req.severity}</td>
-                        <td>{req.reported_by}</td>
-                        <td>{new Date(req.request_date).toLocaleString()}</td>
-                        <td>{req.completed_date ? new Date(req.completed_date).toLocaleString() : '-'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <Typography>Bu makineye ait bakım talebi yok.</Typography>
               )}
             </CardContent>
           </Card>
@@ -262,6 +217,7 @@ export function MachineAnalyz() {
   );
 }
 
+// ---------------- MachineReport ----------------
 export function MachineReport() {
   const [machines, setMachines] = useState([]);
   const [selectedMachine, setSelectedMachine] = useState(null);
@@ -277,8 +233,6 @@ export function MachineReport() {
     if (!selectedMachine) return alert("Lütfen bir makine seçin");
 
     const doc = new jsPDF("p", "mm", "a4");
-    
-    // html2canvas ile PDF'ye dönüştürülecek alanı yakala
     const canvas = await html2canvas(reportRef.current, { scale: 2 });
     const imgData = canvas.toDataURL("image/png");
 
@@ -293,7 +247,7 @@ export function MachineReport() {
   return (
     <Box display="flex" gap={3} p={2}>
       {/* Sol panel */}
-      <Box width="220px" borderRight="1px solid #ccc">
+      <Box width="220px" borderRight="1px solid #ccc" sx={{ maxHeight: '80vh', overflowY: 'auto', p: 1 }}>
         <Typography variant="h6">Makineler</Typography>
         <List>
           {machines.map(machine => (
