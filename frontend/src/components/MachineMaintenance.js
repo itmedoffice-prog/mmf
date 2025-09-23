@@ -85,10 +85,11 @@ useEffect(() => {
     if (!selectedRequest) return;
 
     const formData = new FormData();
-    formData.append("note", note);
+    formData.append("note", note); // <-- Text alanı
     formData.append("severity", selectedRequest.severity || "normal");
     formData.append("completion_checked", selectedRequest.completion_checked || false);
     if (image) formData.append("image", image);
+    
 
     try {
       setLoadingComplete(true);
@@ -185,7 +186,7 @@ useEffect(() => {
   <Box  sx={{ display: 'flex', justifyContent: 'center' }}>
                          {r.machine_image ? (
                            <img
-                             src={`http://localhost:5000/${r?.machine_image}`}
+                             src={`api/${r?.machine_image}`}
                             
                              style={{
                                width: '100%',

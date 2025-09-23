@@ -7,7 +7,7 @@ const multer = require('multer');
 const csv = require('csv-parser');
 const { Sequelize } = require('sequelize');
 const sequelize = require('../config/db'); 
-const { Machine, MaintenanceRequest } = require('../models');
+const { Machine, MaintenanceRequest, MaintenanceImage } = require('../models');
 const { sendMail } = require("../config/mailer");
 
  const { notifyNewJob } = require("../ws");
@@ -673,34 +673,34 @@ router.get("/maintenance-requests", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
-
 router.post(
   "/maintenance-requests/:id/complete",
-  upload.single("image"),
+  upload.single("image"), // image alanını parse et
   async (req, res) => {
     try {
       const { id } = req.params;
+
+      // note alanı buradan gelmeli
       const { note, severity, completion_checked } = req.body;
-      const file = req.file;
+      console.log("Received note:", note); // => burası undefined ise sorun var
 
       const request = await MaintenanceRequest.findByPk(id);
       if (!request) return res.status(404).send("Talep bulunamadı");
 
       // update işlemi
       request.status = "tamamlandı";
-      request.feedback = note;
+      request.feedback = note; // buraya notu kaydet
       request.severity = severity;
       request.completed_date = new Date();
       request.completion_checked = completion_checked === "true";
 
       await request.save();
 
-      // Eğer dosya yüklendiyse images tablosuna ekle
-      if (file) {
-        await MaintenanceRequestImage.create({
+      if (req.file) {
+        await MaintenanceImage.create({
           request_id: id,
-          image_path: file.path || null, // disk'te saklıyorsan
-          image_data: file.buffer || null, // DB'de binary olarak saklıyorsan
+          image_path: req.file.path,
+          image_data: req.file.buffer,
         });
       }
 
@@ -711,6 +711,23 @@ router.post(
     }
   }
 );
+
+// DELETE /maintenance-requests/:id
+router.delete("/maintenance-requests/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const request = await MaintenanceRequest.findByPk(id);
+    if (!request) {
+      return res.status(404).json({ error: "Talep bulunamadı" });
+    }
+
+    await request.destroy();
+    res.json({ message: "Talep başarıyla silindi" });
+  } catch (err) {
+    console.error("Error deleting maintenance request:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
 
 
 module.exports = router;
