@@ -12,4 +12,4 @@ export const AlertProvider = ({ children }) => {
     </AlertContext.Provider>
   );
 };
-export default AlertProvider;
+export default AlertProvider; 

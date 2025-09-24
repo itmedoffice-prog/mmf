@@ -56,8 +56,8 @@ function DisplayedScreen() {
     <div
       style={{
         width: '100%',
-        height: '100vh',
-        padding: '5px',
+        height: '98vh',
+        padding: '3px',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
@@ -70,7 +70,7 @@ function DisplayedScreen() {
         style={{
           fontSize: '3.9vw',
           fontWeight: 'bold',
-          marginBottom: '20px',
+          marginBottom: '5px',
           textAlign: 'center',
         }}
       >
@@ -249,7 +249,7 @@ function DisplayedScreen() {
 
 const infoStyle = {
   fontSize: '1.9vw',
-  marginBottom: '20px',
+  marginBottom: '5px',
 };
 
 export default DisplayedScreen;

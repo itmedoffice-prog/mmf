@@ -80,40 +80,47 @@ useEffect(() => {
     }
   };
   
-  // Tamamlandı butonu için fonksiyon
   const handleComplete = async () => {
     if (!selectedRequest) return;
-
+  
     const formData = new FormData();
-    formData.append("note", note); // <-- Text alanı
+    formData.append("note", note || ""); // boşsa boş string gönder
     formData.append("severity", selectedRequest.severity || "normal");
-    formData.append("completion_checked", selectedRequest.completion_checked || false);
+    formData.append(
+      "completion_checked",
+      selectedRequest.completion_checked ? "true" : "false"
+    );
+  
     if (image) formData.append("image", image);
-    
-
+  
     try {
       setLoadingComplete(true);
-
-      await axios.post(
+  
+      const response = await axios.post(
         `/api/maintenance-requests/${selectedRequest.id}/complete`,
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
-
-      alert("Talep tamamlandı ✅");
+  
+      alert(response.data.message || "Talep tamamlandı ✅");
       setSelectedRequest(null);
       setNote("");
       setImage(null);
-
+  
       // listeyi güncelle
       fetchRequests();
     } catch (err) {
-      console.error(err);
+      console.error("Tamamlama hatası:", err);
       alert("Talep tamamlanırken hata oluştu ❌");
     } finally {
       setLoadingComplete(false);
     }
   };
+  
 
   return (
     <Box sx={{ p: 3 }}>
@@ -122,7 +129,6 @@ useEffect(() => {
           <Typography variant="h5" gutterBottom>
             Makine Bakım Takip Sistemi
           </Typography>
-
           {/* Tab butonları */}
           <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
             {tabs.map((tab) => (
@@ -184,9 +190,9 @@ useEffect(() => {
                         <TableCell>{r.machine_name}</TableCell>
                         <TableCell>
   <Box  sx={{ display: 'flex', justifyContent: 'center' }}>
-                         {r.machine_image ? (
+                         {r.image_path ? (
                            <img
-                             src={`api/${r?.machine_image}`}
+                             src={`http://localhost:5000/${r.image_path}`}
                             
                              style={{
                                width: '100%',

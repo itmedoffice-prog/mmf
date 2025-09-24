@@ -673,35 +673,52 @@ router.get("/maintenance-requests", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
+
+// http://localhost:5000/uploads/1758637142103-WhatsApp%20Image%202025-09-23%20at%2009.16.44.jpeg imaj bu linkte çalışıyor
+
+
 router.post(
   "/maintenance-requests/:id/complete",
   upload.single("image"), // image alanını parse et
   async (req, res) => {
     try {
       const { id } = req.params;
-
-      // note alanı buradan gelmeli
       const { note, severity, completion_checked } = req.body;
-      console.log("Received note:", note); // => burası undefined ise sorun var
 
+      console.log("Received note:", note); // form-data ile gelmeli
+
+      // Talebi bul
       const request = await MaintenanceRequest.findByPk(id);
       if (!request) return res.status(404).send("Talep bulunamadı");
 
-      // update işlemi
+      // Güncelle
       request.status = "tamamlandı";
-      request.feedback = note; // buraya notu kaydet
-      request.severity = severity;
+      request.feedback = note || "";
+      request.severity = severity || "normal";
       request.completed_date = new Date();
       request.completion_checked = completion_checked === "true";
 
       await request.save();
 
+      // Resim varsa ekle ve eskiyi sil
       if (req.file) {
+        const filePath = 'uploads/' + req.file.filename;
+
+        // Önceki resmi bul
+        const oldImage = await MaintenanceImage.findOne({ where: { request_id: id } });
+
+        // Yeni resmi ekle
         await MaintenanceImage.create({
           request_id: id,
-          image_path: req.file.path,
+          image_path: filePath,
           image_data: req.file.buffer,
         });
+
+        // Önceki resmi sil
+        if (oldImage && fs.existsSync(path.join(__dirname, '..', oldImage.image_path))) {
+          fs.unlinkSync(path.join(__dirname, '..', oldImage.image_path));
+          await oldImage.destroy(); // eski resmi DB’den de sil
+        }
       }
 
       res.json({ message: "Talep tamamlandı ✅" });
