@@ -138,6 +138,7 @@ function DisplayedScreen() {
       flexDirection: 'column',
       justifyContent: 'flex-start',
       paddingRight: '10px',
+      lineBreak: '1.5',
     }}
   >
     <h2
@@ -157,7 +158,10 @@ function DisplayedScreen() {
       Hedef Adet: <strong>{prod.target_quantity}</strong>
     </p>
     <p style={infoStyle}>
-      Başlangıç: <strong>{format(new Date(prod.start_time), 'HH:mm')}</strong>
+      Başlangıç: <strong>{format(new Date(prod.start_time),  ' dd/MM/yyyy HH:mm')}</strong>
+    </p>
+    <p style={infoStyle}>
+      Personeller: 
     </p>
   </div>
 
@@ -247,8 +251,8 @@ function DisplayedScreen() {
 }
 
 const infoStyle = {
-  fontSize: '1.9vw',
-  marginBottom: '5px',
+  fontSize: '2.1vw',
+  margin: '2px 0',
 };
 
 export default DisplayedScreen;
