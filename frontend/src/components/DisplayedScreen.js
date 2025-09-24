@@ -57,7 +57,7 @@ function DisplayedScreen() {
       style={{
         width: '100%',
         height: '98vh',
-        padding: '3px',
+        padding: 'px',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
@@ -116,128 +116,127 @@ function DisplayedScreen() {
                 }}
               >
                 {/* Kart */}
-                <div
-                  style={{
-                    backgroundColor: '#fff',
-                    borderRadius: 20,
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-                    padding: 40,
-                    width: '100%',
-                    height: '100%',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 1fr', // 3 sütun
-                    gap: 40,
-                  }}
-                >
-                
-                  {/* Sol taraf: Başlık + Resim */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <h2
-                      style={{
-                        fontSize: '2.8vw',
-                        fontWeight: 'bold',
-                        textAlign: 'center',
-                      }}
-                    >
-                      {prod.name}
-                    </h2>
-                    {prod.image ? (
-                      <img
-                        src={`http://localhost:5000/${prod.image.filepath}`}
-                        alt={prod.name}
-                        style={{
-                          width: '100%',
-                          maxWidth: '700px',
-                          maxHeight: '400px',
-                          objectFit: 'contain',
-                          borderRadius: 12,
-                          marginTop: '-10px',
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          maxWidth: 700,
-                          maxHeight: 600,
-                          background: '#eaeaea',
-                          borderRadius: 12,
-                          display: 'flex',
-                          justifyContent: 'center',
-                          fontSize: '2vw',
-                          color: '#888',
-                        }}
-                      >
-                        Resim Yok
-                      </div>
-                    )}
-                  </div>
+             {/* Kart */}
+<div
+  style={{
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+    padding: 40,
+    width: '100%',
+    height: '100%',
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr', // 2 sütun: sol-bilgi, sağ-resim
+    gap: 40,
+    overflow: 'hidden',
+  }}
+>
+  {/* Sol taraf: Bilgiler */}
+  <div
+    style={{
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      paddingRight: '10px',
+    }}
+  >
+    <h2
+      style={{
+        fontSize: '2.8vw',
+        fontWeight: 'bold',
+        textAlign: 'left',
+        marginBottom: '15px',
+      }}
+    >
+      {prod.name}
+    </h2>
+    <p style={infoStyle}>
+      Ürün: <strong>{prod.image?.product_name || '-'}</strong>
+    </p>
+    <p style={infoStyle}>
+      Hedef Adet: <strong>{prod.target_quantity}</strong>
+    </p>
+    <p style={infoStyle}>
+      Başlangıç: <strong>{format(new Date(prod.start_time), 'HH:mm')}</strong>
+    </p>
+  </div>
 
-                  {/* Sağ taraf: Bilgiler + Personeller (2 sütun birleşik) */}
-                  <div
-                    style={{
-                      gridColumn: 'span 2',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      padding: '0 20px',
-                    }}
-                  >
-                    <div>
-                      <p style={infoStyle}>
-                        Ürün: <strong>{prod.image?.product_name || '-'} </strong> 
-                      </p>
-                      <p style={infoStyle}>
-                        Hedef Adet: <strong> {prod.target_quantity} </strong>
-                      </p>
-                      <p style={infoStyle}>
-                        Başlangıç: <strong>{format(new Date(prod.start_time), 'HH:mm')}</strong>
-                      </p>
+  {/* Sağ taraf: Resim */}
+  <div
+    style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+    }}
+  >
+    {prod.image ? (
+      <img
+        src={`http://localhost:5000/${prod.image.filepath}`}
+        alt={prod.name}
+        style={{
+          width: '100%',
+          maxWidth: '700px',
+          maxHeight: '400px',
+          objectFit: 'contain',
+          borderRadius: 12,
+        }}
+      />
+    ) : (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          maxWidth: 700,
+          maxHeight: 400,
+          background: '#eaeaea',
+          borderRadius: 12,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          fontSize: '2vw',
+          color: '#888',
+        }}
+      >
+        Resim Yok
+      </div>
+    )}
+  </div>
+
+  {/* Personeller: en alta, tüm genişlik */}
+  <div
+    style={{
+      gridColumn: '1 / span 2',
+      marginTop: '20px',
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '12px',
+    }}
+  >
+    {prod.employees?.length > 0 ? (
+      prod.employees.map((emp, i) => (
+        <span
+          key={i}
+          style={{
+            background: '#007bff',
+            color: '#fff',
+            padding: '10px 16px',
+            borderRadius: 30,
+            fontSize: '1.9vw',
+            fontWeight: 'bold',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {emp.name} {emp.surname}
+        </span>
+      ))
+    ) : (
+      <p style={{ fontSize: '1.4vw', color: '#555' }}>Personel atanmadı</p>
+    )}
+  </div>
+</div>
+
                   
-                      <div>
-                        <p style={{ fontSize: '1.8vw' }}>Personeller:</p>
-                        {prod.employees?.length > 0 ? (
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexWrap: 'wrap',
-                              gap: '12px',
-                            }}
-                          >
-
-                            {prod.employees.map((emp, i) => (
-                              <span
-                                key={i}
-                                style={{
-                                  background: '#007bff',
-                                  color: '#fff',
-                                  padding: '10px 16px',
-                                  borderRadius: 30,
-                                  fontSize: '1.9vw',
-                                  fontWeight: 'bold',
-                                }}
-                              >
-                                <strong> {emp.name} {emp.surname}  </strong>
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <p style={{ fontSize: '1.4vw', color: '#555' }}>
-                            Personel atanmadı
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             ))}
           </div>
