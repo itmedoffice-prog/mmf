@@ -76,6 +76,7 @@ export function MachineState() {
                       <th>Talep Tarihi</th>
                       <th>Tamamlanma Tarihi</th>
                       <th>Not</th>
+                      <th>Resim</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -88,6 +89,18 @@ export function MachineState() {
                         <td>{new Date(req.request_date).toLocaleString()}</td>
                         <td>{req.completed_date ? new Date(req.completed_date).toLocaleString() : '-'}</td>
                         <td>{req.feedback || '-'}</td>
+                        <td>
+  {req.images?.[0] ? (
+    <img 
+      src={`http://localhost:5000/${req.images[0]}`} 
+      alt="Makine resmi" 
+      style={{ width: 50, height: 50, objectFit: 'contain' }} 
+    />
+  ) : (
+    '-'
+  )}
+</td>
+
                       </tr>
                     ))}
                   </tbody>

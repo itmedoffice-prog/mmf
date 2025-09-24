@@ -635,7 +635,6 @@ Açıklama: ${description}`
     res.status(500).json({ error: "Database or email error" });
   }
 });
-// GET /maintenance-requests
 router.get("/maintenance-requests", async (req, res) => {
   try {
     const requests = await MaintenanceRequest.findAll({
@@ -649,22 +648,28 @@ router.get("/maintenance-requests", async (req, res) => {
       ],
       include: [
         {
-          model: Machine,         // Machines modelini import etmiş olman lazım
-          attributes: ["name"],   // sadece name alanını çek
+          model: Machine,
+          attributes: ["name"],
         },
+        {
+          model: MaintenanceImage,
+          as: 'images',
+          attributes: ["id", "image_path"] // sadece path’i çekiyoruz
+        }
       ],
       order: [["request_date", "DESC"]]
     });
 
-    // machine adını direkt eklemek istersen:
+    // JSON formatını düzenle
     const formatted = requests.map(r => ({
       id: r.id,
-      machine_name: r.Machine.name,
+      machine_name: r.Machine?.name,
       reported_by: r.reported_by,
       description: r.description,
       status: r.status,
       request_date: r.request_date,
-      completed_date: r.completed_date
+      completed_date: r.completed_date,
+      images: r.images.map(img => img.image_path) // sadece path’leri listele
     }));
 
     res.json(formatted);
@@ -673,6 +678,7 @@ router.get("/maintenance-requests", async (req, res) => {
     res.status(500).json({ error: "Database error" });
   }
 });
+
 
 // http://localhost:5000/uploads/1758637142103-WhatsApp%20Image%202025-09-23%20at%2009.16.44.jpeg imaj bu linkte çalışıyor
 

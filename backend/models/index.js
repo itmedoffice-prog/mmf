@@ -202,7 +202,9 @@ const Machine = sequelize.define('Machine', {
   Machine.hasMany(MaintenanceRequest, { foreignKey: 'machine_id' });
   MaintenanceRequest.belongsTo(Machine, { foreignKey: 'machine_id' });
  
-
+  MaintenanceRequest.hasMany(MaintenanceImage, { foreignKey: 'request_id', as: 'images' });
+  MaintenanceImage.belongsTo(MaintenanceRequest, { foreignKey: 'request_id' });
+  
     
 // ProductionLog modeli
 const ProductionLog = sequelize.define('ProductionLog', {

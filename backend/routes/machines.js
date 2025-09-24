@@ -4,7 +4,7 @@ const { ProductionLine, Employee, ProductionLog, Product, Image } = require('../
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const { Machine, MaintenanceRequest } = require('../models');
+const { Machine, MaintenanceRequest, MaintenanceImage } = require('../models');
 
 
 const PDFDocument = require('pdfkit');
@@ -55,7 +55,7 @@ router.get('/list', async (req, res) => {
           name: machine.name,
           department: machine.department,
           status: machine.status,
-          image: machine.image_path ? `/uploads/${machine.image_path}` : null, // resim yolu
+          image: machine.image_path ? `${machine.image_path}` : null, // resim yolu
           maintenanceRequests: machine.MaintenanceRequests.map(req => ({
             id: req.id,
             status: req.status,
@@ -146,4 +146,73 @@ router.get('/list', async (req, res) => {
     }
   });
   
+
+
+// GET /maintenance-requests/:id
+router.get("/maintenance-requests/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const request = await MaintenanceRequest.findByPk(id, {
+      include: [
+        {
+          model: Machine,
+          attributes: ["name"],
+        },
+        {
+          model: MaintenanceImage,
+          as: "images", // alias burada önemli
+          
+          attributes: ["image_path", "id"],
+        },
+      ],
+    });
+
+    if (!request) {
+      return res.status(404).json({ error: "Talep bulunamadı ❌" });
+    }
+
+    // JSON formatla
+    const formatted = {
+      id: request.id,
+      machine_name: request.Machine?.name || "",
+      reported_by: request.reported_by,
+      description: request.description,
+      status: request.status,
+      request_date: request.request_date,
+      completed_date: request.completed_date,
+      feedback: request.feedback,
+      severity: request.severity,
+      completion_checked: request.completion_checked,
+      images: request.images.map(img => img.image_path), // alias ile çağırıyoruz
+    };
+
+    res.json(formatted);
+  } catch (err) {
+    console.error("Talep detay hatası:", err);
+    res.status(500).json({ error: "Database error ❌" });
+  }
+});
+router.delete("/maintenance-request-images/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const image = await MaintenanceImage.findByPk(id);
+    if (!image) return res.status(404).json({ error: "Resim bulunamadı ❌" });
+
+    // Dosya sil
+    const filePath = path.join(__dirname, "..", image.image_path);
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    // DB kaydını sil
+    await image.destroy();
+
+    res.json({ message: "Resim silindi ✅" });
+  } catch (err) {
+    console.error("Resim silme hatası:", err);
+    res.status(500).json({ error: "Resim silinirken hata oluştu ❌" });
+  }
+});
 module.exports = router;   
