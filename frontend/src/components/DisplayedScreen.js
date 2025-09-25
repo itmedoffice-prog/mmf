@@ -68,7 +68,7 @@ function DisplayedScreen() {
    
       <h1
         style={{
-          fontSize: '3.9vw',
+          fontSize: '3.6vw',
           fontWeight: 'bold',
           marginBottom: '5px',
           textAlign: 'center',
