@@ -175,7 +175,7 @@ function DisplayedScreen() {
   >
     {prod.image ? (
       <img
-        src={`http://localhost:5000/${prod.image.filepath}`}
+        src={`http://192.168.10.4:3002/${prod.image.filepath}`}
         alt={prod.name}
         style={{
           width: '100%',
@@ -251,7 +251,7 @@ function DisplayedScreen() {
 }
 
 const infoStyle = {
-  fontSize: '2.1vw',
+  fontSize: '1.9vw',
   margin: '2px 0',
 };
 

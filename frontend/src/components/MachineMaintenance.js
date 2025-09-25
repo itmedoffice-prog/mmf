@@ -223,10 +223,10 @@ useEffect(() => {
                         </TableCell>
                         <TableCell>{r.machine_name}</TableCell>
                         <TableCell>
-  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-   <MaintenanceImageCell images={r.images} />
-  </Box>
-</TableCell>
+                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                  <MaintenanceImageCell images={r.images} />
+                </Box>
+              </TableCell>
 
                         <TableCell>{r.reported_by}</TableCell>
                         <TableCell>{r.description}</TableCell>
@@ -355,7 +355,7 @@ useEffect(() => {
           {selectedRequest.images?.map((img, idx) => (
             <img
               key={idx}
-              src={`http://localhost:5000/${img}`}
+              src={`http://192.168.10.4:3002/${img}`}
               alt={`Maintenance ${idx}`}
               style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
             />
@@ -369,7 +369,7 @@ useEffect(() => {
   {selectedRequest.images.map((img, i) => (
   <Box key={img.id} sx={{ position: "relative", display: "inline-block", mr: 1 }}>
     <img
-      src={`http://localhost:5000/${img.image_path}`}
+      src={`http://192.168.10.4:3002/${img.image_path}`}
       style={{ maxWidth: 100, maxHeight: 100, borderRadius: 8 }}
     />
     <IconButton
@@ -428,7 +428,7 @@ export function MaintenanceImageCell({ images }) {
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
           {images.length > 0 ? (
             <img
-              src={`http://localhost:5000/${images[0]}`}
+              src={`http://192.168.10.4:3002/${images[0]}`}
               alt="Maintenance"
               style={{
                 width: '100%',
@@ -456,7 +456,7 @@ export function MaintenanceImageCell({ images }) {
           {images.map((img, idx) => (
             <img
               key={idx}
-              src={`http://localhost:5000/${img}`}
+              src={`http://192.168.10.4:3002/${img}`}
               alt={`Maintenance ${idx}`}
               style={{
                 maxWidth: '30vw',
