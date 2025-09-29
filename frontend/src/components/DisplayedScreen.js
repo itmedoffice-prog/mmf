@@ -218,20 +218,22 @@ function DisplayedScreen() {
   >
     {prod.employees?.length > 0 ? (
       prod.employees.map((emp, i) => (
-        <span
-          key={i}
-          style={{
-            background: '#007bff',
-            color: '#fff',
-            padding: '10px 16px',
-            borderRadius: 30,
-            fontSize: '1.9vw',
-            fontWeight: 'bold',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {emp.name} {emp.surname}
-        </span>
+       <span
+  key={i}
+  style={{
+    background: '#007bff',
+    color: '#fff',
+    padding: '10px 16px',
+    borderRadius: 30,
+    fontSize: 'clamp(14px, 1.2vw, 20px)',
+    fontWeight: 'bold',
+    flexShrink: 0,
+    whiteSpace: 'normal',
+    textAlign: 'center',
+  }}
+>
+  {emp.name} {emp.surname}
+</span>
       ))
     ) : (
       <p style={{ fontSize: '1.4vw', color: '#555' }}>Personel atanmadı</p>
