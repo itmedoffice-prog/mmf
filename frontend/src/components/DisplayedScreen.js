@@ -210,10 +210,10 @@ function DisplayedScreen() {
   <div
     style={{
       gridColumn: '1 / span 2',
-      marginTop: '20px',
+      marginBottom: '10px',
       display: 'flex',
       flexWrap: 'wrap',
-      gap: '12px',
+      gap: '10px',
     }}
   >
     {prod.employees?.length > 0 ? (
@@ -225,7 +225,11 @@ function DisplayedScreen() {
             color: '#fff',
             padding: '10px 16px',
             borderRadius: 30,
-            fontSize: '1.9vw',
+            fontSize: '2.1vw',
+            height: '90px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
             fontWeight: 'bold',
             whiteSpace: 'nowrap',
           }}
