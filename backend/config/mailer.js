@@ -5,8 +5,8 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   auth: {
-    user: "admin@medoffice.com.tr", // gönderici mail
-    pass: "B@407149708082as" // şifre veya uygulama parolası
+    user: "it@medoffice.com.tr", // gönderici mail
+    pass: "V!738243280382uy" // şifre veya uygulama parolası
   },
 });
 
