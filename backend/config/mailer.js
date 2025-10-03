@@ -5,16 +5,16 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   auth: {
-    user: "it@medoffice.com.tr", // gönderici mail
-    pass: "V!738243280382uy" // şifre veya uygulama parolası
+    user: "admin@medoffice.com.tr", // gönderici mail
+    pass: "B@407149708082as" // şifre veya uygulama parolası
   },
 });
 
-async function sendMail(to, subject, text) {
+async function sendMail(subject, text) {
   try {
     let info = await transporter.sendMail({
       from: '"Bakım Onarım Sistemi" <it@medoffice.com.tr>',
-      to,
+      to: ["it@medoffice.com.tr", "bakimonarim@medoffice.com.tr"], // birden fazla alıcı
       subject,
       text,
     });
@@ -25,5 +25,6 @@ async function sendMail(to, subject, text) {
     throw err;
   }
 }
+
 
 module.exports = { sendMail };
