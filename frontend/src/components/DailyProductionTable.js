@@ -65,9 +65,9 @@ function DailyProductionTable() {
     }
   };
   
-  const handleUpdateQuantity = async (id, newQuantity) => {
+  const handleUpdateQuantity = async (id, newQuantity, end_time) => {
     try {
-      await axios.put(`/api/daily-production/${id}`, { result_quantity: newQuantity });
+      await axios.put(`/api/daily-production/${id}`, { result_quantity: newQuantity, end_time: end_time });
       fetchProductionLines();
     } catch (err) {
       console.error('Güncelleme hatası:', err);

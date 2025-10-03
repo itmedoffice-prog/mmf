@@ -67,37 +67,55 @@ function GroupedTable({ date, data, onUpdateQuantity, onDeleteLine, onCompleteLi
   );
 }
 
-function EditableRow({ item, onUpdate, onRowClick, handleCompleteProduction, onDeleteLine, isCompleted, disabled }) {
+function EditableRow({
+  item, onUpdate, onRowClick,
+  handleCompleteProduction, onDeleteLine,
+  isCompleted, disabled
+}) {
   const [editing, setEditing] = useState(false);
   const [newValue, setNewValue] = useState(item.result_quantity || 0);
+  const [newEndTime, setNewEndTime] = useState(item.end_time);
 
   const handleSave = () => {
-    onUpdate(item.id, newValue);
+    const endTimeToSend = newEndTime || new Date().toISOString();
+    onUpdate(item.id, newValue, endTimeToSend);
     setEditing(false);
   };
 
   return (
-    <TableRow
-      onMouseEnter={() => onRowClick(item.id)}
-      style={{ cursor: 'pointer' }}
-    >
+    <TableRow onMouseEnter={() => onRowClick(item.id)} style={{ cursor: 'pointer' }}>
       <TableCell>{item.name}</TableCell>
       <TableCell>{item.image?.product_name}</TableCell>
       <TableCell>{new Date(item.start_time).toLocaleTimeString('tr-TR')}</TableCell>
+
+      {/* Bitiş tarihi düzenlenebilir hale getirildi */}
       <TableCell>
-        {item.end_time
-          ? new Date(item.end_time).toLocaleString('tr-TR', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-            timeZone: 'Europe/Istanbul'
-          })
-          : '-'}
+        {editing ? (
+          <TextField
+            size="small"
+            type="datetime-local"
+            value={newEndTime ? format(new Date(newEndTime), "yyyy-MM-dd'T'HH:mm") : ""}
+            onChange={(e) => setNewEndTime(new Date(e.target.value).toISOString())}
+            InputLabelProps={{ shrink: true }}
+          />
+        ) : (
+          newEndTime
+            ? new Date(newEndTime).toLocaleString('tr-TR', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+                timeZone: 'Europe/Istanbul'
+              })
+            : '-'
+        )}
       </TableCell>
+
       <TableCell>{item.target_quantity}</TableCell>
+
+      {/* Elde edilen miktar */}
       <TableCell>
         {editing ? (
           <TextField
@@ -105,12 +123,12 @@ function EditableRow({ item, onUpdate, onRowClick, handleCompleteProduction, onD
             type="number"
             value={newValue}
             onChange={(e) => setNewValue(Number(e.target.value))}
-           
           />
         ) : (
           item.result_quantity || 0
         )}
       </TableCell>
+
       <TableCell>
         {item.employees?.map((emp) => (
           <Typography key={emp.id} variant="body2">
@@ -118,13 +136,19 @@ function EditableRow({ item, onUpdate, onRowClick, handleCompleteProduction, onD
           </Typography>
         ))}
       </TableCell>
+
       <TableCell>
         {editing ? (
-          <IconButton onClick={handleSave} ><SaveIcon /></IconButton>
+          <IconButton onClick={handleSave}>
+            <SaveIcon />
+          </IconButton>
         ) : (
-          <IconButton onClick={() => setEditing(true)} ><EditIcon /></IconButton>
+          <IconButton onClick={() => setEditing(true)}>
+            <EditIcon />
+          </IconButton>
         )}
       </TableCell>
+
       <TableCell>
         <Button
           variant="contained"
@@ -144,16 +168,9 @@ function EditableRow({ item, onUpdate, onRowClick, handleCompleteProduction, onD
           </Typography>
         </Button>
       </TableCell>
+
       <TableCell>
-        <Button
-          variant="outlined"
-          color="error"
-          onClick={(e) => {
-          
-            onDeleteLine(item.id);
-          }}
-        
-        >
+        <Button variant="outlined" color="error" onClick={() => onDeleteLine(item.id)}>
           Sil
         </Button>
       </TableCell>
@@ -161,4 +178,7 @@ function EditableRow({ item, onUpdate, onRowClick, handleCompleteProduction, onD
   );
 }
 
+
+
 export default GroupedTable;
+ 

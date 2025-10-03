@@ -346,10 +346,12 @@ router.post('/production/complete/:lineId', async (req, res) => {
 router.put('/daily-production/:id', async (req, res) => {
     try {
       const { result_quantity } = req.body;
+      const { end_time } = req.body;
       const production = await ProductionLine.findByPk(req.params.id);
       if (!production) return res.status(404).json({ message: 'Kayıt bulunamadı' });
   
       production.result_quantity = result_quantity;
+      production.end_time = end_time;
       await production.save();
   
       res.json({ message: 'Elde edilen miktar güncellendi' });
