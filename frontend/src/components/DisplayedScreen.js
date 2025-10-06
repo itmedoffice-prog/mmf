@@ -158,6 +158,9 @@ function DisplayedScreen() {
       Hedef Adet: <strong>{prod.target_quantity}</strong>
     </p>
     <p style={infoStyle}>
+      LOT Numarası: <strong>{prod.lot_number}</strong>
+    </p>
+    <p style={infoStyle}>
       Başlangıç: <strong>{format(new Date(prod.start_time),  ' dd/MM/yyyy HH:mm')}</strong>
     </p>
     <p style={infoStyle}>
