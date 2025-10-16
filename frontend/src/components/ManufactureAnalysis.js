@@ -44,6 +44,11 @@ export default function ManufactureDashboard() {
       {id:'4', name:'Krem'},
       {id:'5', name:'Hipokloroz'},
       {id:'6', name:'Etiketleme'},
+      {id:'7', name:'Köpük'},
+      {id:'8', name:'Bariyer Spray'},
+      {id:'9', name:'Kuru Bone'},
+      {id:'10', name:'Set'},
+      {id:'11', name:'Boyunluk'},
     ])
   const [data, setData] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState("all");

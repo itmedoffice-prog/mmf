@@ -36,6 +36,8 @@ function DailyProductionForm() {
     { id: '24', name: 'Kat Atma-3' },
     { id: '25', name: 'Bariyer Spray Hattı-1' },
     { id: '26', name: 'Köpük Dolum Hattı-1' },
+    { id: '27', name: 'Set'},
+    { id: '28', name: 'Boyunluk'},
   ]);
 
   const [productType]= useState([
