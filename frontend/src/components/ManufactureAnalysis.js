@@ -5,18 +5,36 @@ import {
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, BarChart, Bar
 } from "recharts";
- 
 import * as XLSX from 'xlsx';
 
-
 export default function ManufactureDashboard() {
+  const [data, setData] = useState([]);
+  const [selectedProductType, setSelectedProductType] = useState("all");
+
+  const productType = [
+    { id: '1', name: 'Islak Mendil Hattı-1' },
+    { id: '2', name: 'Islak Mendil Hattı-2' }, 
+    { id: '3', name: 'Bone ve Kese Hattı-1' }, 
+    { id: '4', name: 'Bone ve Kese Hattı-2' },
+    { id: '5', name: 'Bone ve Kese Hattı-3' },
+    { id: '6', name: 'Bone ve Kese Hattı-4' },
+    { id: '7', name: 'Ultrasonik Kese Hattı-1' },
+    { id: '8', name: 'Ultrasonik Kese Hattı-2' },
+    { id: '9', name: 'Ultrasonik Kese Hattı-3' }, 
+    { id: '10', name: 'Ultrasonik Kese Hattı-4' }, 
+    { id: '11', name: 'Ultrasonik Kese Hattı-5' }, 
+    { id: '12', name: 'Krem Üretim Hattı' }, 
+    { id: '13', name: 'Hipokloroz Hattı' }, 
+    { id: '14', name: 'Etiketleme Hattı-1' }, 
+    { id: '15', name: 'Etiketleme Hattı-2' }, 
+    { id: '16', name: 'Kuru Bone Hattı' }
+  ];
+
   useEffect(() => {
     const fetchProduction = async () => {
       try {
         const res = await fetch("/api/daily-production");
         const json = await res.json();
-  
-        // Gelen veriyi normalize et
         const mapped = json.map(d => ({
           date: d.start_time.split("T")[0],
           line: d.name,
@@ -27,79 +45,60 @@ export default function ManufactureDashboard() {
           isCompleted: d.is_completed,
           employees: d.employees
         }));
-  
-        setData(mapped); // Artık chart ve KPI'lar doğru çalışır
+        setData(mapped);
       } catch (err) {
         console.error("Üretim verisi alınamadı", err);
       }
     };
-  
     fetchProduction();
   }, []);
-  
-   const [productType]= useState([
-      {id:'1', name:'Islak Mendil'},
-      {id:'2', name:'Bone ve Kese'},
-      {id:'3', name:'Ultrasonik Kese'},
-      {id:'4', name:'Krem'},
-      {id:'5', name:'Hipokloroz'},
-      {id:'6', name:'Etiketleme'},
-      {id:'7', name:'Köpük'},
-      {id:'8', name:'Bariyer Spray'},
-      {id:'9', name:'Kuru Bone'},
-      {id:'10', name:'Set'},
-      {id:'11', name:'Boyunluk'},
-    ])
-  const [data, setData] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState("all");
-  const [selectedProductType, setSelectedProductType] = useState("all");
-  // KPI Hesaplama
+
+  // KPI
   const totalTarget = data.reduce((acc, d) => acc + d.target, 0);
   const totalResult = data.reduce((acc, d) => acc + d.result, 0);
   const performance = ((totalResult / totalTarget) * 100).toFixed(2);
-  
-  const filteredData = data.filter(d =>
-    selectedProduct === "all" ? true : d.product_type === selectedProduct
+
+  // Dropdown seçimine göre filtrelenmiş veri (LineChart 1)
+  const filteredData = selectedProductType === "all"
+    ? data
+    : data.filter(d => d.line === selectedProductType);
+
+  // BarChart için hat bazında toplam üretim
+  const barData = Object.values(
+    data.reduce((acc, d) => {
+      if (!acc[d.line]) acc[d.line] = { line: d.line, total: 0 };
+      acc[d.line].total += d.result;
+      return acc;
+    }, {})
   );
 
   const exportToExcel = () => {
-    console.log("Filtered Data:", filteredData);
-  
     const exportData = data.map(d => ({
-      Tarih: d.date || (d.start_time ? d.start_time.split("T")[0] : ""),
-      Hattı: d.line || d.name || "",
-      Ürün: d.image?.product_name || "",
-      ÜrünTürü: d.product_type || "",
-      Planlanan: d.target || d.target_quantity || 0,
-      Gerçekleşen: d.result || d.result_quantity || 0,
-      Performans: (d.target_quantity || d.target) 
-        ? (((d.result || d.result_quantity) / (d.target || d.target_quantity)) * 100).toFixed(2) + "%"
-        : "0%",
-      Lot: d.lot_number || "",
-      Tamamlandı: d.is_completed ? "Evet" : "Hayır",
+      Tarih: d.date,
+      Hattı: d.line,
+      Planlanan: d.target,
+      Gerçekleşen: d.result,
+      Lot: d.lot,
+      Tamamlandı: d.isCompleted ? "Evet" : "Hayır",
       Çalışanlar: Array.isArray(d.employees)
         ? d.employees.map(e => `${e.name} ${e.surname}`).join(", ")
         : ""
     }));
-    
-  
-    console.log("Export Data:", exportData);
-  
     const worksheet = XLSX.utils.json_to_sheet(exportData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Üretim Raporu");
     XLSX.writeFile(workbook, "uretim_raporu.xlsx");
   };
-  
 
   return (
     <Box p={3}>
       <Typography variant="h4" gutterBottom>
         📊 Üretim Anlık Analiz Dashboard
       </Typography>
-      <Button variant="contained" color="primary" onClick={exportToExcel}>
-  📥 Rapor Al
-</Button>
+
+      <Button variant="contained" color="primary" onClick={exportToExcel} sx={{ mb: 3 }}>
+        📥 Rapor Al
+      </Button>
 
       {/* KPI Kartları */}
       <Grid container spacing={2} mb={3}>
@@ -130,7 +129,7 @@ export default function ManufactureDashboard() {
       </Grid>
 
       {/* Ürün Seçici */}
-      <FormControl sx={{ minWidth: 200, mb: 3 }}>
+      <FormControl sx={{ minWidth: 250, mb: 3 }}>
         <InputLabel>Ürün Seç</InputLabel>
         <Select
           value={selectedProductType}
@@ -138,20 +137,36 @@ export default function ManufactureDashboard() {
           onChange={(e) => setSelectedProductType(e.target.value)}
         >
           <MenuItem value="all">Tümü</MenuItem>
-          <MenuItem value="1">Islak Mendil</MenuItem>
-          <MenuItem value="2">Bone ve Kese</MenuItem>
-          <MenuItem value="3">Ultrasonik Kese</MenuItem>
-          <MenuItem value="4">Krem</MenuItem>
-          <MenuItem value="5">Hipokloroz</MenuItem>
-          <MenuItem value="6">Etiketleme</MenuItem>
+          {productType.map(line => (
+            <MenuItem key={line.id} value={line.name}>{line.name}</MenuItem>
+          ))}
         </Select>
       </FormControl>
 
-      {/* Line Chart: Günlük Trend */}
+      {/* LineChart: Seçilen Hattın Günlük Trend */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
-            Günlük Üretim Trend
+            Hatlara Göre Üretim ({selectedProductType === "all" ? "Tümü" : selectedProductType})
+          </Typography>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={filteredData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="date" />
+              <YAxis />
+              <Tooltip />
+              <Line type="monotone" dataKey="target" stroke="#8884d8" name="Planlanan" />
+              <Line type="monotone" dataKey="result" stroke="#82ca9d" name="Gerçekleşen" />
+            </LineChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {/* LineChart: Tüm Hatların Günlük Trend */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>
+            Günlük Üretim 
           </Typography>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={data}>
@@ -166,21 +181,14 @@ export default function ManufactureDashboard() {
         </CardContent>
       </Card>
 
-      {/* Bar Chart: Hat Bazlı Toplamlar */}
+      {/* BarChart: Hat Bazlı Toplam Üretim */}
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom>
             Hattına Göre Toplam Üretim
           </Typography>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={Object.values(
-             data.reduce((acc, d) => {
-              acc[d.line] = acc[d.line] || { line: d.line, total: 0 };
-              acc[d.line].total += d.result;
-              return acc;
-            }, {})
-            
-            )}>
+            <BarChart data={barData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="line" />
               <YAxis />
@@ -190,6 +198,7 @@ export default function ManufactureDashboard() {
           </ResponsiveContainer>
         </CardContent>
       </Card>
+
     </Box>
   );
 }
