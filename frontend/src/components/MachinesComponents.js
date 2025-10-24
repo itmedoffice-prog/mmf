@@ -117,20 +117,19 @@ export function MachineState() {
     </Box>
   );
 }
-
-// ---------------- MachineAnalyz ----------------
 export function MachineAnalyz() {
   const [machines, setMachines] = useState([]);
   const [selectedMachine, setSelectedMachine] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    axios.get('/machines/list')
-      .then(res => setMachines(res.data))
-      .catch(err => {
+    axios
+      .get("/machines/list")
+      .then((res) => setMachines(res.data))
+      .catch((err) => {
         console.error(err);
-        setError('Makine listesi alınamadı.');
+        setError("Makine listesi alınamadı.");
       })
       .finally(() => setLoading(false));
   }, []);
@@ -139,49 +138,81 @@ export function MachineAnalyz() {
   if (error) return <p>{error}</p>;
 
   const calculateOEE = (machine) => {
-    const planlananSure = 480; // 8 saat
+    const planlananSure = 480;
     const durusSure = machine.maintenanceRequests.reduce((sum, req) => {
       if (req.completed_date) {
         const start = new Date(req.request_date);
         const end = new Date(req.completed_date);
-        sum += (end - start) / 60000; // dakika
+        sum += (end - start) / 60000;
       }
       return sum;
     }, 0);
 
     const availability = Math.max(0, (planlananSure - durusSure) / planlananSure);
-
-    const idealUretim = 400; // örnek
-    const gercekUretim = machine.maintenanceRequests.length; // örnek: her talep 1 ürün
+    const idealUretim = 400;
+    const gercekUretim = machine.maintenanceRequests.length;
     const performance = idealUretim ? gercekUretim / idealUretim : 0;
-
-    const hataliUrun = 0; // örnek
+    const hataliUrun = 0;
     const quality = gercekUretim ? (gercekUretim - hataliUrun) / gercekUretim : 0;
-
     const oee = availability * performance * quality;
 
     return {
       availability: (availability * 100).toFixed(1),
       performance: (performance * 100).toFixed(1),
       quality: (quality * 100).toFixed(1),
-      oee: (oee * 100).toFixed(1)
+      oee: (oee * 100).toFixed(1),
     };
   };
 
   const oee = selectedMachine ? calculateOEE(selectedMachine) : null;
 
   return (
-    <Box display="flex" gap={3}>
+    <Box
+      display="flex"
+      flexDirection={{ xs: "column", md: "row" }}
+      gap={3}
+      sx={{
+        p: 2,
+        alignItems: "flex-start",
+        justifyContent: "center",
+        bgcolor: "#f9f9f9",
+        minHeight: "100vh",
+      }}
+    >
       {/* Sol Panel */}
-      <Box width="220px" borderRight="1px solid #ccc" sx={{ maxHeight: '80vh', overflowY: 'auto', p: 1 }}>
-        <Typography variant="h6">Makineler</Typography>
+      <Box
+        width={{ xs: "100%", md: "240px" }}
+        borderRight={{ md: "1px solid #ddd" }}
+        sx={{
+          maxHeight: "80vh",
+          overflowY: "auto",
+          p: 1,
+          bgcolor: "#fff",
+          borderRadius: 2,
+          boxShadow: 1,
+        }}
+      >
+        <Typography
+          variant="h6"
+          textAlign="center"
+          sx={{ mb: 1, color: "#333", fontWeight: 600 }}
+        >
+          Makineler
+        </Typography>
         <List>
-          {machines.map(machine => (
+          {machines.map((machine) => (
             <ListItem
               key={machine.id}
               button
               selected={selectedMachine?.id === machine.id}
               onClick={() => setSelectedMachine(machine)}
+              sx={{
+                borderRadius: 1,
+                mb: 0.5,
+                "&.Mui-selected": {
+                  backgroundColor: "#1976d21a",
+                },
+              }}
             >
               <ListItemText primary={machine.name} />
             </ListItem>
@@ -190,40 +221,105 @@ export function MachineAnalyz() {
       </Box>
 
       {/* Sağ Panel */}
-      <Box flex={1}>
+      <Box
+        flex={1}
+        display="flex"
+        justifyContent="center"
+        alignItems="flex-start"
+        sx={{ mt: { xs: 2, md: 0 } }}
+      >
         {selectedMachine ? (
-          <Card>
+          <Card
+            sx={{
+              width: "100%",
+              maxWidth: 500,
+              bgcolor: "#fff",
+              boxShadow: 3,
+              borderRadius: 3,
+              p: 1,
+            }}
+          >
             <CardContent>
-              <Typography variant="h5">{selectedMachine.name}</Typography>
+              <Typography
+                variant="h5"
+                sx={{ mb: 1, textAlign: "center", fontWeight: 600 }}
+              >
+                {selectedMachine.name}
+              </Typography>
+
               {selectedMachine.image && (
-                <img src={selectedMachine.image} alt={selectedMachine.name} style={{ maxWidth: 200, margin: '10px 0' }} />
+                <Box display="flex" justifyContent="center">
+                  <img
+                    src={selectedMachine.image}
+                    alt={selectedMachine.name}
+                    style={{
+                      maxWidth: "150px",
+                      borderRadius: "10px",
+                      margin: "10px auto",
+                    }}
+                  />
+                </Box>
               )}
 
               {oee && (
                 <Box>
-                  <Typography>Availability: {oee.availability}%</Typography>
-                  <LinearProgress variant="determinate" value={oee.availability} color="success" sx={{ mb: 1 }} />
-
-                  <Typography>Performance: {oee.performance}%</Typography>
-                  <LinearProgress variant="determinate" value={oee.performance} color="primary" sx={{ mb: 1 }} />
-
-                  <Typography>Quality: {oee.quality}%</Typography>
-                  <LinearProgress variant="determinate" value={oee.quality} color="warning" sx={{ mb: 1 }} />
-
-                  <Typography>OEE: {oee.oee}%</Typography>
-                  <Doughnut
-                    data={{
-                      labels: ['OEE', 'Kayıp'],
-                      datasets: [{ data: [oee.oee, 100 - oee.oee], backgroundColor: ['#4caf50', '#e0e0e0'] }]
-                    }}
-                    options={{ plugins: { legend: { position: 'bottom' } } }}
+                  <Typography variant="body2">Availability: {oee.availability}%</Typography>
+                  <LinearProgress
+                    variant="determinate"
+                    value={oee.availability}
+                    color="success"
+                    sx={{ mb: 1 }}
                   />
+
+                  <Typography variant="body2">Performance: {oee.performance}%</Typography>
+                  <LinearProgress
+                    variant="determinate"
+                    value={oee.performance}
+                    color="primary"
+                    sx={{ mb: 1 }}
+                  />
+
+                  <Typography variant="body2">Quality: {oee.quality}%</Typography>
+                  <LinearProgress
+                    variant="determinate"
+                    value={oee.quality}
+                    color="warning"
+                    sx={{ mb: 1 }}
+                  />
+
+                  <Typography variant="body2">OEE: {oee.oee}%</Typography>
+                  <Box
+                    display="flex"
+                    justifyContent="center"
+                    alignItems="center"
+                    sx={{ mt: 2 }}
+                  >
+                    <div style={{ width: 180, height: 180 }}>
+                      <Doughnut
+                        data={{
+                          labels: ["OEE", "Kayıp"],
+                          datasets: [
+                            {
+                              data: [oee.oee, 100 - oee.oee],
+                              backgroundColor: ["#4caf50", "#e0e0e0"],
+                            },
+                          ],
+                        }}
+                        options={{
+                          maintainAspectRatio: false,
+                          plugins: { legend: { position: "bottom" } },
+                        }}
+                      />
+                    </div>
+                  </Box>
                 </Box>
               )}
             </CardContent>
           </Card>
         ) : (
-          <Typography>Soldaki makinelerden birini seçin.</Typography>
+          <Typography color="textSecondary">
+            Soldaki makinelerden birini seçin.
+          </Typography>
         )}
       </Box>
     </Box>

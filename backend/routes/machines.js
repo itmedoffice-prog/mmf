@@ -161,8 +161,7 @@ router.get("/maintenance-requests/:id", async (req, res) => {
         },
         {
           model: MaintenanceImage,
-          as: "images", // alias burada önemli
-          
+          as: "images",
           attributes: ["image_path", "id"],
         },
       ],
@@ -184,7 +183,10 @@ router.get("/maintenance-requests/:id", async (req, res) => {
       feedback: request.feedback,
       severity: request.severity,
       completion_checked: request.completion_checked,
-      images: request.images.map(img => img.image_path), // alias ile çağırıyoruz
+      images: request.images.map(img => ({
+        id: img.id,
+        path: img.image_path,
+      })),
     };
 
     res.json(formatted);
@@ -193,6 +195,7 @@ router.get("/maintenance-requests/:id", async (req, res) => {
     res.status(500).json({ error: "Database error ❌" });
   }
 });
+
 router.delete("/maintenance-request-images/:id", async (req, res) => {
   try {
     const { id } = req.params;

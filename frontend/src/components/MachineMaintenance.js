@@ -51,11 +51,12 @@ function MachineMaintenance() {
         setLoading(false);
       });
   };
-useEffect(() => {
-  if (selectedRequest) {
-    setNote(selectedRequest.feedback || "");
-  }
-}, [selectedRequest]);
+
+  useEffect(() => {
+    if (selectedRequest) {
+      setNote(selectedRequest.feedback || "");
+    }
+  }, [selectedRequest]);
 
   useEffect(() => {
     if (activeTab === "talep") {
@@ -69,67 +70,74 @@ useEffect(() => {
     { id: "verim", label: "Makine Verim Analizi" },
     { id: "rapor", label: "Rapor Al" },
   ];
+
   const handleDelete = async (id) => {
     if (!window.confirm("Bu talebi silmek istediğine emin misin?")) return;
     try {
       await axios.delete(`/api/maintenance-requests/${id}`);
       alert("Talep silindi 🗑️");
-      fetchRequests(); // listeyi yenile
+      fetchRequests();
     } catch (err) {
       console.error(err);
       alert("Talep silinirken hata oluştu ❌");
     }
   };
+
   const handleOpenRequest = async (id) => {
     try {
       const res = await axios.get(`/machines/maintenance-requests/${id}`);
-      setSelectedRequest(res.data); // güncel veri modal'a
-      setNote(res.data.feedback || ""); // note state'i güncelleniyor
-      setImage(null); // önceki eklenen image sıfırlanıyor
+      setSelectedRequest(res.data);
+      setNote(res.data.feedback || "");
+      setImage(null);
     } catch (err) {
       console.error("Talep açılırken hata:", err);
       alert("Talep detayları alınamadı ❌");
     }
   };
+
   const handleRemoveImage = async (index) => {
-    if (!selectedRequest) return;
-  
-    const image = selectedRequest.images[index];
-  
-    // ID kontrolü
-    if (!image?.id) {
-      alert("Resim ID bulunamadı ❌");
-      return;
-    }
-  
-    try {
-      await axios.delete(`/machines/maintenance-request-images/${image.id}`);
-      
-      const updatedImages = [...selectedRequest.images];
-      updatedImages.splice(index, 1);
-      setSelectedRequest({ ...selectedRequest, images: updatedImages });
-    } catch (err) {
-      console.error("Resim silme hatası:", err);
-      alert("Resim silinirken hata oluştu ❌");
-    }
-  };
-  
+  if (!selectedRequest) return;
+
+  const img = selectedRequest.images[index];
+  console.log(img);
+
+  // Path'ten ID çıkar
+  const idFromPath = img?.path?.match(/uploads\/(\d+)-/)?.[1];
+
+  const imageId = img?.id || idFromPath;
+  if (!imageId) {
+    alert("Resim ID bulunamadı ❌");
+    return;
+  }
+
+  try {
+    await axios.delete(`/machines/maintenance-request-images/${imageId}`);
+    const updatedImages = [...selectedRequest.images];
+    updatedImages.splice(index, 1);
+    setSelectedRequest({ ...selectedRequest, images: updatedImages });
+  } catch (err) {
+    console.error("Resim silme hatası:", err);
+    alert("Resim silinirken hata oluştu ❌");
+  }
+};
+
+
   const handleComplete = async () => {
     if (!selectedRequest) return;
-  
+
     const formData = new FormData();
-    formData.append("note", note || ""); // boşsa boş string gönder
+    formData.append("note", note || "");
     formData.append("severity", selectedRequest.severity || "normal");
     formData.append(
       "completion_checked",
       selectedRequest.completion_checked ? "true" : "false"
     );
-  
+
     if (image) formData.append("image", image);
-  
+
     try {
       setLoadingComplete(true);
-  
+
       const response = await axios.post(
         `/api/maintenance-requests/${selectedRequest.id}/complete`,
         formData,
@@ -139,13 +147,11 @@ useEffect(() => {
           },
         }
       );
-  
+
       alert(response.data.message || "Talep tamamlandı ✅");
       setSelectedRequest(null);
       setNote("");
       setImage(null);
-  
-      // listeyi güncelle
       fetchRequests();
     } catch (err) {
       console.error("Tamamlama hatası:", err);
@@ -154,7 +160,6 @@ useEffect(() => {
       setLoadingComplete(false);
     }
   };
-  
 
   return (
     <Box sx={{ p: 3 }}>
@@ -163,6 +168,7 @@ useEffect(() => {
           <Typography variant="h5" gutterBottom>
             Makine Bakım Takip Sistemi
           </Typography>
+
           {/* Tab butonları */}
           <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
             {tabs.map((tab) => (
@@ -223,37 +229,20 @@ useEffect(() => {
                         </TableCell>
                         <TableCell>{r.machine_name}</TableCell>
                         <TableCell>
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                  <MaintenanceImageCell images={r.images} />
-                </Box>
-              </TableCell>
-
+                          <MaintenanceImageCell images={r.images || []} />
+                        </TableCell>
                         <TableCell>{r.reported_by}</TableCell>
                         <TableCell>{r.description}</TableCell>
                         <TableCell>{format(new Date(r.request_date), 'dd.MM.yyyy HH:mm') || "-"}</TableCell>
-                        <TableCell>{format(new Date(r.completed_date), 'dd.MM.yyyy HH:mm') || "-"}</TableCell> 
-                        <TableCell>    
-                          
-  <Button 
-    size="small" 
-    color="error" 
-    onClick={() => handleDelete(r.id)} 
-    sx={{ ml: 1 }}
-  >
-    Sil
-  </Button> 
-  <Button 
-    size="small" 
-    onClick={() => handleOpenRequest(r.id)} // Düzenle butonu
-  >
-    Düzenle
-  </Button>
-
-  <Button size="small" onClick={() => setSelectedRequest(r)}>
-                            Detaya Git
+                        <TableCell>{format(new Date(r.completed_date), 'dd.MM.yyyy HH:mm') || "-"}</TableCell>
+                        <TableCell>
+                          <Button size="small" color="error" onClick={() => handleDelete(r.id)} sx={{ ml: 1 }}>
+                            Sil
                           </Button>
-</TableCell>
-                        
+                          <Button size="small" onClick={() => handleOpenRequest(r.id)}>
+                            Detay / Düzenle
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -262,154 +251,116 @@ useEffect(() => {
             </Paper>
           )}
 
-          {activeTab === "durum" && (
-            <Typography>
-             <MachineState />
-            </Typography>
-          )}
-
-          {activeTab === "verim" && (
-            <Typography>
-             <MachineAnalyz />
-            </Typography>
-          )}
-
-          {activeTab === "rapor" && (
-            <Typography>
-             <MachineReport />
-            </Typography>
-          )}
+          {activeTab === "durum" && <MachineState />}
+          {activeTab === "verim" && <MachineAnalyz />}
+          {activeTab === "rapor" && <MachineReport />}
         </CardContent>
       </Card>
 
-      {/* Detay Modal */}
-    {/* Detay Modal */}
-    <Dialog
-  open={!!selectedRequest}
-  onClose={() => setSelectedRequest(null)}
-  fullWidth
-  maxWidth="sm"
->
-  {selectedRequest && (
-    <>
-      <DialogTitle>
-        Talep Detayı - #{selectedRequest.id}
-      </DialogTitle>
-      <DialogContent dividers>
-        <Typography><b>Makine:</b> {selectedRequest.machine_name}</Typography>
-        <Typography><b>Bildiren:</b> {selectedRequest.reported_by}</Typography>
-        <Typography><b>Açıklama:</b> {selectedRequest.description}</Typography>
-        <Typography><b>Durum:</b> {selectedRequest.status}</Typography>
-        <Typography>
-          <b>Talep Tarihi:</b> {format(new Date(selectedRequest.request_date), 'dd.MM.yyyy HH:mm') || "-"}
-        </Typography>
-        <Typography>
-          <b>Tamamlanma:</b> {format(new Date(selectedRequest.completed_date), 'dd.MM.yyyy HH:mm') || "-"}
-        </Typography>
+      {/* Detay & Düzenle Modal */}
+      <Dialog open={!!selectedRequest} onClose={() => setSelectedRequest(null)} fullWidth maxWidth="sm">
+        {selectedRequest && (
+          <>
+            <DialogTitle>Talep Detayı / Düzenle - #{selectedRequest.id}</DialogTitle>
+            <DialogContent dividers>
+              <Typography><b>Makine:</b> {selectedRequest.machine_name}</Typography>
+              <Typography><b>Bildiren:</b> {selectedRequest.reported_by}</Typography>
+              <Typography><b>Açıklama:</b> {selectedRequest.description}</Typography>
+              <Typography><b>Durum:</b> {selectedRequest.status}</Typography>
+              <Typography>
+                <b>Talep Tarihi:</b> {format(new Date(selectedRequest.request_date), 'dd.MM.yyyy HH:mm') || "-"}
+              </Typography>
+              <Typography>
+                <b>Tamamlanma:</b> {format(new Date(selectedRequest.completed_date), 'dd.MM.yyyy HH:mm') || "-"}
+              </Typography>
 
-        {/* Not */}
-        <TextField
-          label="Not Ekle"
-          multiline
-          rows={3}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          fullWidth
-          sx={{ mt: 2 }}
-        />
+              <TextField
+                label="Not Ekle / Düzenle"
+                multiline
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                fullWidth
+                sx={{ mt: 2 }}
+              />
 
-        {/* Severity */}
-        <Box sx={{ mt: 2 }}>
-          <Typography variant="body2">Önem Derecesi:</Typography>
-          <select
-            value={selectedRequest.severity || "normal"}
-            onChange={(e) =>
-              setSelectedRequest({ ...selectedRequest, severity: e.target.value })
-            }
-          >
-            <option value="low">Düşük</option>
-            <option value="normal">Normal</option>
-            <option value="high">Yüksek</option>
-          </select>
-        </Box>
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="body2">Önem Derecesi:</Typography>
+                <select
+                  value={selectedRequest.severity || "normal"}
+                  onChange={(e) =>
+                    setSelectedRequest({ ...selectedRequest, severity: e.target.value })
+                  }
+                >
+                  <option value="low">Düşük</option>
+                  <option value="normal">Normal</option>
+                  <option value="high">Yüksek</option>
+                </select>
+              </Box>
 
-        {/* Completion Checked */}
-        <Box sx={{ mt: 2 }}>
-          <label>
-            <input
-              type="checkbox"
-              checked={selectedRequest.completion_checked || false}
-              onChange={(e) =>
-                setSelectedRequest({
-                  ...selectedRequest,
-                  completion_checked: e.target.checked,
-                })
-              }
-            />
-            Tamamlanma kontrol edildi
-          </label>
-        </Box>
+              <Box sx={{ mt: 2 }}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selectedRequest.completion_checked || false}
+                    onChange={(e) =>
+                      setSelectedRequest({
+                        ...selectedRequest,
+                        completion_checked: e.target.checked,
+                      })
+                    }
+                  />
+                  Tamamlanma kontrol edildi
+                </label>
+              </Box>
 
-        {/* Resimler */}
-        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          {selectedRequest.images?.map((img, idx) => (
-            <img
-              key={idx}
-              src={`http://192.168.10.4:3002/${img}`}
-              alt={`Maintenance ${idx}`}
-              style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-            />
-          ))}
-        </Box>
+              {/* Resimler */}
+              <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {selectedRequest.images?.map((img, i) => (
+                  <Box key={img.id || i} sx={{ position: 'relative' }}>
+                    <img
+                      src={`http://192.168.10.4:3002/${img.image_path || img}`}
+                      style={{ width: 100, height: 100, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <IconButton
+                      size="small"
+                      onClick={() => handleRemoveImage(i)}
+                      sx={{
+                        position: 'absolute',
+                        top: -10,
+                        right: -10,
+                        backgroundColor: 'red',
+                        color: 'white',
+                      }}
+                    >
+                      ✕
+                    </IconButton>
+                  </Box>
+                ))}
+              </Box>
 
-       {/* Resimler */}
-<Box sx={{ mt: 2 }}>
-  <Typography variant="body2">Resimler:</Typography>
-  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-  {selectedRequest.images.map((img, i) => (
-  <Box key={img.id} sx={{ position: "relative", display: "inline-block", mr: 1 }}>
-    <img
-      src={`http://192.168.10.4:3002/${img.image_path}`}
-      style={{ maxWidth: 100, maxHeight: 100, borderRadius: 8 }}
-    />
-    <IconButton
-      size="small"
-      onClick={() => handleRemoveImage(i)}
-      sx={{
-        position: "absolute",
-        top: -10,
-        right: -10,
-        backgroundColor: "red",
-        color: "white",
-      }}
-    >
-      ✕
-    </IconButton>
-  </Box>
-))}
-  </Box>
-</Box>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={() => setSelectedRequest(null)}>Kapat</Button>
-        <Button
-          variant="contained"
-          color="success"
-          onClick={handleComplete}
-          disabled={loadingComplete} // Tamamla sırasında disable
-        >
-          {loadingComplete ? <CircularProgress size={24} /> : "Tamamla"}
-        </Button>
-      </DialogActions>
-    </>
-  )}
-</Dialog>
+              <Box sx={{ mt: 2 }}>
+                <input type="file" onChange={(e) => setImage(e.target.files[0])} />
+              </Box>
+            </DialogContent>
+
+            <DialogActions>
+              <Button onClick={() => setSelectedRequest(null)}>Kapat</Button>
+              <Button
+                variant="contained"
+                color="success"
+                onClick={handleComplete}
+                disabled={loadingComplete}
+              >
+                {loadingComplete ? <CircularProgress size={24} /> : "Tamamla / Kaydet"}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Box>
   );
 }
-
-
-
 
 export function MaintenanceImageCell({ images }) {
   const [open, setOpen] = useState(false);
@@ -419,44 +370,40 @@ export function MaintenanceImageCell({ images }) {
     setSelectedIndex(index);
     setOpen(true);
   };
-
   const handleClose = () => setOpen(false);
 
   return (
     <>
-      <TableCell>
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          {images.length > 0 ? (
-            <img
-              src={`http://192.168.10.4:3002/${images[0]}`}
-              alt="Maintenance"
-              style={{
-                width: '100%',
-                maxWidth: 200,
-                maxHeight: 200,
-                objectFit: 'contain',
-                borderRadius: 8,
-                cursor: 'pointer', // tıklanabilir olduğunu gösterir
-              }}
-              onClick={() => handleOpen(0)}
-            />
-          ) : (
-            <Typography>Resim yok mu</Typography>
-          )}
-        </Box>
-      </TableCell>
+      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        {images.length > 0 ? (
+          <img
+            src={`http://192.168.10.4:3002/${images[0]}`} 
+            alt="Maintenance"
+            style={{
+              width: '100%',
+              maxWidth: 200,
+              maxHeight: 200,
+              objectFit: 'contain',
+              borderRadius: 8,
+              cursor: 'pointer',
+            }}
+            onClick={() => handleOpen(0)}
+          />
+        ) : (
+          <Typography>Resim yok</Typography>
+        )}
+      </Box>
 
       <Dialog open={open} onClose={handleClose} maxWidth="lg">
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
-          <IconButton onClick={handleClose}>
-            <CloseIcon />
-          </IconButton>
+          <IconButton onClick={handleClose}><CloseIcon /></IconButton>
         </Box>
         <DialogContent sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           {images.map((img, idx) => (
             <img
               key={idx}
-              src={`http://192.168.10.4:3002/${img}`}
+              src={`http:localhost:3000/${img}`}
+              
               alt={`Maintenance ${idx}`}
               style={{
                 maxWidth: '30vw',
@@ -472,6 +419,4 @@ export function MaintenanceImageCell({ images }) {
   );
 }
 
-
-
-export default MachineMaintenance ;
+export default MachineMaintenance;
