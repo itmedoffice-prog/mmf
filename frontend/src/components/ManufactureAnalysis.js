@@ -72,56 +72,55 @@ export default function ManufactureDashboard() {
     }, {})
   );
 const exportToExcel = () => {
-  // ------------------- 1️⃣ GENEL RAPOR -------------------
-  const generalData = data.map(d => ({
-    Tarih: d.date,
-    Hat: d.line,
-    Planlanan: d.target,
-    Gerçekleşen: d.result,
-    Lot: d.lot,
+  if (!data || !Array.isArray(data) || data.length === 0) {
+    alert("Excel'e aktarılacak veri bulunamadı!");
+    return;
+  }
+
+  const workbook = XLSX.utils.book_new();
+
+  // ------------------- 1️⃣ Tüm Veriler Sayfası -------------------
+  const allDataSheet = data.map(d => ({
+    Tarih: d.date || "",
+    Hat: d.line || "",
+    Planlanan: d.target ?? 0,
+    Gerçekleşen: d.result ?? 0,
+    Lot: d.lot || "",
     Tamamlandı: d.isCompleted ? "Evet" : "Hayır",
     Çalışanlar: Array.isArray(d.employees)
-      ? d.employees.map(e => `${e.name} ${e.surname}`).join(", ")
+      ? d.employees.map(e => `${e.name || ""} ${e.surname || ""}`).join(", ")
       : ""
   }));
+  const allSheet = XLSX.utils.json_to_sheet(allDataSheet);
+  XLSX.utils.book_append_sheet(workbook, allSheet, "Tüm Hatlar");
 
-  const generalSheet = XLSX.utils.json_to_sheet(generalData);
-  const generalWorkbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(generalWorkbook, generalSheet, "Tüm Üretim Verisi");
-
-  // Dosya 1: Genel üretim raporu
-  XLSX.writeFile(generalWorkbook, "uretim_raporu.xlsx");
-
-  // ------------------- 2️⃣ HATLARA GÖRE RAPOR -------------------
-  const workbookByLine = XLSX.utils.book_new();
-
-  // Hat bazında grupla
+  // ------------------- 2️⃣ Hat Bazlı Sayfalar -------------------
   const groupedByLine = data.reduce((acc, d) => {
     if (!acc[d.line]) acc[d.line] = [];
     acc[d.line].push({
-      Tarih: d.date,
-      Hat: d.line,
-      Planlanan: d.target,
-      Gerçekleşen: d.result,
-      Lot: d.lot,
+      Tarih: d.date || "",
+      Hat: d.line || "",
+      Planlanan: d.target ?? 0,
+      Gerçekleşen: d.result ?? 0,
+      Lot: d.lot || "",
       Tamamlandı: d.isCompleted ? "Evet" : "Hayır",
       Çalışanlar: Array.isArray(d.employees)
-        ? d.employees.map(e => `${e.name} ${e.surname}`).join(", ")
+        ? d.employees.map(e => `${e.name || ""} ${e.surname || ""}`).join(", ")
         : ""
     });
     return acc;
   }, {});
 
-  // Her hat için ayrı sayfa oluştur
   Object.keys(groupedByLine).forEach(lineName => {
     const sheet = XLSX.utils.json_to_sheet(groupedByLine[lineName]);
     const safeName = lineName.substring(0, 31); // Excel sayfa ismi sınırı
-    XLSX.utils.book_append_sheet(workbookByLine, sheet, safeName);
+    XLSX.utils.book_append_sheet(workbook, sheet, safeName);
   });
 
-  // Dosya 2: Hatlara göre üretim raporu
-  XLSX.writeFile(workbookByLine, "hatlara_gore_uretim_raporu.xlsx");
+  // ------------------- Dosya Kaydet -------------------
+  XLSX.writeFile(workbook, "hatlara_gore_uretim_raporu.xlsx");
 };
+
 
 
   return (
