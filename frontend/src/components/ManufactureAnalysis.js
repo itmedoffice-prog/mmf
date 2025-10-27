@@ -71,11 +71,36 @@ export default function ManufactureDashboard() {
       return acc;
     }, {})
   );
+const exportToExcel = () => {
+  // ------------------- 1️⃣ GENEL RAPOR -------------------
+  const generalData = data.map(d => ({
+    Tarih: d.date,
+    Hat: d.line,
+    Planlanan: d.target,
+    Gerçekleşen: d.result,
+    Lot: d.lot,
+    Tamamlandı: d.isCompleted ? "Evet" : "Hayır",
+    Çalışanlar: Array.isArray(d.employees)
+      ? d.employees.map(e => `${e.name} ${e.surname}`).join(", ")
+      : ""
+  }));
 
-  const exportToExcel = () => {
-    const exportData = data.map(d => ({
+  const generalSheet = XLSX.utils.json_to_sheet(generalData);
+  const generalWorkbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(generalWorkbook, generalSheet, "Tüm Üretim Verisi");
+
+  // Dosya 1: Genel üretim raporu
+  XLSX.writeFile(generalWorkbook, "uretim_raporu.xlsx");
+
+  // ------------------- 2️⃣ HATLARA GÖRE RAPOR -------------------
+  const workbookByLine = XLSX.utils.book_new();
+
+  // Hat bazında grupla
+  const groupedByLine = data.reduce((acc, d) => {
+    if (!acc[d.line]) acc[d.line] = [];
+    acc[d.line].push({
       Tarih: d.date,
-      Hattı: d.line,
+      Hat: d.line,
       Planlanan: d.target,
       Gerçekleşen: d.result,
       Lot: d.lot,
@@ -83,12 +108,21 @@ export default function ManufactureDashboard() {
       Çalışanlar: Array.isArray(d.employees)
         ? d.employees.map(e => `${e.name} ${e.surname}`).join(", ")
         : ""
-    }));
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Üretim Raporu");
-    XLSX.writeFile(workbook, "uretim_raporu.xlsx");
-  };
+    });
+    return acc;
+  }, {});
+
+  // Her hat için ayrı sayfa oluştur
+  Object.keys(groupedByLine).forEach(lineName => {
+    const sheet = XLSX.utils.json_to_sheet(groupedByLine[lineName]);
+    const safeName = lineName.substring(0, 31); // Excel sayfa ismi sınırı
+    XLSX.utils.book_append_sheet(workbookByLine, sheet, safeName);
+  });
+
+  // Dosya 2: Hatlara göre üretim raporu
+  XLSX.writeFile(workbookByLine, "hatlara_gore_uretim_raporu.xlsx");
+};
+
 
   return (
     <Box p={3}>
@@ -141,8 +175,10 @@ export default function ManufactureDashboard() {
             <MenuItem key={line.id} value={line.name}>{line.name}</MenuItem>
           ))}
         </Select>
-      </FormControl>
+        
 
+      </FormControl> 
+  
       {/* LineChart: Seçilen Hattın Günlük Trend */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
