@@ -20,7 +20,7 @@ export function MachineState() {
   useEffect(() => {
     const fetchMachines = async () => {
       try {
-        const res = await axios.get('api/machines/list');
+        const res = await axios.get('/machines/list');
         setMachines(res.data);
       } catch (err) {
         console.error(err);
