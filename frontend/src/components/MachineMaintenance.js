@@ -96,31 +96,48 @@ function MachineMaintenance() {
     }
   };
 
-  const handleRemoveImage = async (index) => {
+const handleRemoveImage = async (index) => {
   if (!selectedRequest) return;
 
   const img = selectedRequest.images[index];
-  console.log(img);
-
-  // Path'ten ID çıkar
-  const idFromPath = img?.path?.match(/uploads\/(\d+)-/)?.[1];
-
-  const imageId = img?.id || idFromPath;
-  if (!imageId) {
-    alert("Resim ID bulunamadı ❌");
+  if (!img) {
+    alert("Geçersiz resim verisi ❌");
     return;
   }
 
+  console.log("Silinecek resim:", img);
+
+  // Eğer img zaten string ise direkt kullan
+  const pathStr = typeof img === "string" ? img : img.path;
+
+  // Path'ten ID çek
+  const match = pathStr?.match(/\/?uploads\/(\d+)-/);
+  const imageId = img?.id || (match ? match[1] : null);
+
+  if (!imageId) {
+    alert("Resim ID bulunamadı ❌");
+    console.warn("Resim path formatı hatalı:", pathStr);
+    return;
+  }
+
+  console.log("Silinecek resim ID:", imageId);
+
   try {
     await axios.delete(`/machines/maintenance-request-images/${imageId}`);
+
+    // Görseli front-end'den kaldır
     const updatedImages = [...selectedRequest.images];
     updatedImages.splice(index, 1);
     setSelectedRequest({ ...selectedRequest, images: updatedImages });
+
+    alert("Resim başarıyla silindi ✅");
   } catch (err) {
     console.error("Resim silme hatası:", err);
     alert("Resim silinirken hata oluştu ❌");
   }
 };
+
+
 
 
   const handleComplete = async () => {
@@ -323,6 +340,7 @@ function MachineMaintenance() {
                       src={`http://192.168.10.4:3002/${img.image_path || img}`}
                       style={{ width: 100, height: 100, objectFit: 'cover', borderRadius: 4 }}
                     />
+
                     <IconButton
                       size="small"
                       onClick={() => handleRemoveImage(i)}

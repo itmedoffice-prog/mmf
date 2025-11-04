@@ -204,7 +204,8 @@ router.delete("/maintenance-request-images/:id", async (req, res) => {
     if (!image) return res.status(404).json({ error: "Resim bulunamadı ❌" });
 
     // Dosya sil
-    const filePath = path.join(__dirname, "..", image.image_path);
+    //const filePath = path.join(__dirname, "..", image.image_path);
+    const filePath = path.resolve(__dirname, "public", image.image_path);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }
