@@ -65,14 +65,21 @@ function DailyProductionTable() {
     }
   };
   
-  const handleUpdateQuantity = async (id, newQuantity, end_time) => {
-    try {
-      await axios.put(`/api/daily-production/${id}`, { result_quantity: newQuantity, end_time: end_time });
-      fetchProductionLines();
-    } catch (err) {
-      console.error('Güncelleme hatası:', err);
-    }
-  };
+const handleUpdateQuantity = async (id, newQuantity, end_time) => {
+  try {
+    // Burada end_time'i otomatik oluşturma — doğrudan parametreden gelen değeri kullan
+    await axios.put(`/api/daily-production/${id}`, {
+      result_quantity: newQuantity,
+      end_time: end_time
+    });
+
+    // Güncellenmiş verileri yeniden çek
+    fetchProductionLines();
+  } catch (err) {
+    console.error('Güncelleme hatası:', err);
+  }
+};
+
 
   const handleCompleteLine = async (lineId) => {
     try {

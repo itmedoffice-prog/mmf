@@ -88,6 +88,7 @@ function MachineMaintenance() {
       const res = await axios.get(`/machines/maintenance-requests/${id}`);
       setSelectedRequest(res.data);
       setNote(res.data.feedback || "");
+       
       setImage(null);
     } catch (err) {
       console.error("Talep açılırken hata:", err);
@@ -374,47 +375,59 @@ export function MaintenanceImageCell({ images }) {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-        {images.length > 0 ? (
-          <img
-            src={`http://192.168.10.4:3002/${images[0]}`} 
-            alt="Maintenance"
-            style={{
-              width: '100%',
-              maxWidth: 200,
-              maxHeight: 200,
-              objectFit: 'contain',
-              borderRadius: 8,
-              cursor: 'pointer',
-            }}
-            onClick={() => handleOpen(0)}
-          />
-        ) : (
-          <Typography>Resim yok</Typography>
-        )}
-      </Box>
+  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+  {images.length > 0 ? (
+    <>
+      {console.log('Image path:', images[0])}
+      <img
+        src={`http://192.168.10.4:3002/${images[0]}`} 
+        alt="Maintenance"
+        style={{
+          width: '100%',
+          maxWidth: 200,
+          maxHeight: 200,
+          objectFit: 'contain',
+          borderRadius: 8,
+          cursor: 'pointer',
+        }}
+        onClick={() => handleOpen(0)}
+      />
+    </>
+  ) : (
+    <Typography>Resim yok</Typography>
+  )}
+</Box>
 
-      <Dialog open={open} onClose={handleClose} maxWidth="lg">
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
-          <IconButton onClick={handleClose}><CloseIcon /></IconButton>
-        </Box>
-        <DialogContent sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-          {images.map((img, idx) => (
-            <img
-              key={idx}
-              src={`http:localhost:3000/${img}`}
-              
-              alt={`Maintenance ${idx}`}
-              style={{
-                maxWidth: '30vw',
-                maxHeight: '60vh',
-                objectFit: 'contain',
-                borderRadius: 8,
-              }}
-            />
-          ))}
-        </DialogContent>
-      </Dialog>
+
+     <Dialog open={open} onClose={handleClose} maxWidth="lg">
+  <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+    <IconButton onClick={handleClose}><CloseIcon /></IconButton>
+  </Box>
+  <DialogContent
+    sx={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: 1,
+      flexWrap: 'wrap',
+    }}
+  >
+    {images.map((img, idx) => (
+      <img
+        key={idx}
+        src={`http://192.168.10.4:3002/${img.image_path || img}`}
+        alt={`Maintenance ${idx}`}
+        style={{
+          maxWidth: '30vw',
+          maxHeight: '60vh',
+          objectFit: 'contain',
+          borderRadius: 8,
+        }}
+      />
+    ))}
+  </DialogContent>
+</Dialog>
+
     </>
   );
 }
