@@ -35,7 +35,7 @@ function App() {
         <AppBar position="static">
           <Toolbar>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Fabrika Yönetim Sistemi
+              Bilgi Yönetim Sistemi
             </Typography>
             <Link to="/admin" style={{ textDecoration: 'none' }}>
               <Button color="inherit">Yönetici Paneli</Button>
